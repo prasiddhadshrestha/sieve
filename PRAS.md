@@ -1,0 +1,32 @@
+# PRAS.md: Engineering Ownership Notebook (`sieve`)
+
+*This is not a README or launch pitch. It is my working engineering notebook: what I understand about `sieve`, what broke, what I verified, and what I still need to audit.*
+
+## Why I Built This
+While auditing large sets of STEM PDFs (past exams vs. practice banks), I kept running into two failures:
+1. LLMs either burned context or hallucinated repeat/novel counts when asked to cross-check dozens of PDFs.
+2. Standard text diffing broke on shared headers/footers, renamed math variables (`x^2` vs `t^2`), and identical prompts with different figures.
+
+So `sieve` is a rule-based, zero-LLM CLI utility (`CHOTE GIT` scoped tool) that compares digital STEM PDFs deterministically.
+
+---
+
+## Ownership Status Map (Honest Audit)
+
+| Module | Status | What I Know / Verified | Notebook Link |
+| :--- | :--- | :--- | :--- |
+| **System Pipeline** | `PARTIAL` | Understand the 5-stage flow (`extract -> boilerplate -> segment -> normalize -> match`). | [00-project-model.md](docs/pras/00-project-model.md) |
+| `extractor.py` | `UNDERSTOOD` *(raster vs vector)* | Traced live on `Exam_1_Fall_2025.pdf`; caught & fixed the vector-drawing blind spot (`13/13` pytest). Still need to inspect raw `dHash` bit-math in detail. | [01-extractor.md](docs/pras/01-extractor.md) |
+| `normalizer.py` | `UNDERSTOOD` *(alpha-renaming)* | Understand `e` constant protection, squished-exponent repair (`3x2 -> 3x^2`), and `v0, v1` variable renaming. | [02-normalizer.md](docs/pras/02-normalizer.md) |
+| `boilerplate.py` | `PARTIAL` | Know the `#` digit masking and problem-prefix guard intuition; not yet break-tested manually. | *(pending trace)* |
+| `segmenter.py` | `UNVERIFIED` | Not yet traced or audited independently. | *(pending trace)* |
+| `matcher.py` | `PARTIAL` | Know TF-IDF + math + `dHash` conflict veto concept; thresholds (`8` / `15` bits) not yet audited. | *(pending trace)* |
+| `benchmark.py` | `UNVERIFIED` | Know `1.000` F1 is preliminary on a 6-PDF synthetic suite; haven't audited generator code yet. | *(pending trace)* |
+| **Failure Nodes** | `ACTIVE` | Logged the PyMuPDF vector-drawing + empty-rect axis bug caught during live testing. | [failure-nodes.md](docs/pras/failure-nodes.md) |
+
+---
+
+## What I Still Need to Investigate
+- Trace `segmenter.py` on multi-column or nested `(a)`, `(b)`, `(c)` subparts.
+- Inspect `benchmark.py` directly so I can verify how positive/negative pairs were labeled.
+- Understand exact `dHash` bit-comparison (`hamming_distance`) on rotated or flipped figures.
