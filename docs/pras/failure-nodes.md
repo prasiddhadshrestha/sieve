@@ -9,3 +9,8 @@
 - **Observed:** `test_extract_pdf_hashes_vector_drawn_diagrams` failed with `diagrams=[]` even though 4 vector drawings existed on the page.
 - **Root Cause:** A pure horizontal line (`y0 == y1`) or vertical line (`x0 == x1`) has `height=0` or `width=0`. PyMuPDF flags zero-thickness rectangles as `is_empty=True`, causing `crect.intersects(padded)` to always return `False` when an axis line was the first path in a cluster.
 - **Fix:** Padded `crect` (`crect_padded`) by `14.0` pt on all sides before checking `.intersects(padded)` (`13/13` pytest passing).
+
+## FN-03: Standalone `3)` / `4)` Headings Swallowed Into Previous Problem
+- **Observed:** `Exam_1_Fall_2025.pdf` returned `3` blocks (`Problem 1`, `Problem 2`, `Problem 6`) instead of `6`, merging Pages 3-6 into `Problem 2`.
+- **Root Cause:** `_PROB_START_RE` required `[`, `(`, or `[A-Z]` on the same line after `3)` / `3.`, missing standalone headings like `"3)"`.
+- **Fix:** Allowed end-of-line (`$`) after `(\d{1,2})[\.\)]` (`14/14` pytest passing, all `6` problems cleanly split).

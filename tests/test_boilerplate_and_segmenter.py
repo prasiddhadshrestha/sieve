@@ -87,6 +87,31 @@ def test_segmenter_skips_intro_and_attaches_diagrams() -> None:
     blocks = segment_document(doc)
     assert len(blocks) == 2
     assert blocks[0].problem_label == "Problem 1"
-    assert len(blocks[0].diagrams) == 1
     assert blocks[1].problem_label == "Problem 2"
+    assert len(blocks[0].diagrams) == 1
+
+
+def test_segmenter_splits_standalone_numbered_headings() -> None:
+    doc = DocumentExtract(
+        path="/tmp/standalone.pdf",
+        name="standalone.pdf",
+        page_count=1,
+        pages=[
+            PageExtract(
+                page=1,
+                status="OK",
+                char_count=120,
+                image_count=0,
+                lines=[
+                    TextLine(page=1, text="3)", y_ratio=0.15),
+                    TextLine(page=1, text="(i) Compute the limit as x -> 0.", y_ratio=0.22),
+                    TextLine(page=1, text="4)", y_ratio=0.55),
+                    TextLine(page=1, text="(i) Evaluate the integral of x^2.", y_ratio=0.62),
+                ],
+                diagrams=[],
+            )
+        ],
+    )
+    blocks = segment_document(doc)
+    assert [b.problem_label for b in blocks] == ["Problem 3", "Problem 4"]
     assert len(blocks[1].diagrams) == 0

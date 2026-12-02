@@ -10,8 +10,8 @@ from sieve.normalizer import extract_math_signatures, extract_prose_tokens
 # Matches clean numbered starts: "1.", "1)", "(1)", "Problem 1:", "Question 2."
 _PROB_START_RE = re.compile(
     r"^(?:(?:problem|question|exercise|example)\s+(\d{1,3})[\.\:\)]?|"
-    r"\((\d{1,2})\)\s*(?:\[|\(|[A-Z])|"
-    r"(\d{1,2})[\.\)]\s+(?:\[|\(|[A-Z]))",
+    r"\((\d{1,2})\)(?:\s*(?:\[|\(|[A-Z])|$)|"
+    r"(\d{1,2})[\.\)](?:\s+(?:\[|\(|[A-Z])|$))",
     re.IGNORECASE,
 )
 
