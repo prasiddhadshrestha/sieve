@@ -1,7 +1,7 @@
 # Failure Nodes (`sieve`)
 
 ## FN-01: Raster-Only Extraction Missed LaTeX/TikZ Vector Graphs
-- **Observed:** `Exam_1_Fall_2025.pdf` Page 2 asked about a plotted graph, but `extractor.py` returned `dhashes=[]`.
+- **Observed:** On a real 9-page calculus exam PDF, Page 2 asked about a plotted graph, but `extractor.py` returned `dhashes=[]`.
 - **Root Cause:** `extract_pdf()` only inspected `page.get_images()` (embedded PNG/JPEG), missing vector paths (`page.get_drawings()`).
 - **Fix:** Added `_extract_vector_diagrams()` to cluster `get_drawings()` (`>= 4` paths, `>= 48x48` pt) and hash the rendered clip.
 
@@ -11,6 +11,6 @@
 - **Fix:** Padded `crect` (`crect_padded`) by `14.0` pt on all sides before checking `.intersects(padded)` (`13/13` pytest passing).
 
 ## FN-03: Standalone `3)` / `4)` Headings Swallowed Into Previous Problem
-- **Observed:** `Exam_1_Fall_2025.pdf` returned `3` blocks (`Problem 1`, `Problem 2`, `Problem 6`) instead of `6`, merging Pages 3-6 into `Problem 2`.
+- **Observed:** On a 9-page calculus exam PDF, `segmenter.py` returned `3` blocks (`Problem 1`, `Problem 2`, `Problem 6`) instead of `6`, merging Pages 3-6 into `Problem 2`.
 - **Root Cause:** `_PROB_START_RE` required `[`, `(`, or `[A-Z]` on the same line after `3)` / `3.`, missing standalone headings like `"3)"`.
-- **Fix:** Allowed end-of-line (`$`) after `(\d{1,2})[\.\)]` (`14/14` pytest passing, all `6` problems cleanly split).
+- **Fix & Limitation:** Allowed end-of-line (`$`) after `(\d{1,2})[\.\)]` (`14/14` pytest passing). Note: this is a targeted edge-case fix, not universal — multi-column layouts, `Q1.`/`Part I` headings, and nested `(1)` subparts remain known v2 limitations.
