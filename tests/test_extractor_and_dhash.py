@@ -61,3 +61,29 @@ def test_extract_pdf_detects_needs_ocr_scanned_page(tmp_path: Path) -> None:
     assert doc.pages[0].status == "OK"
     assert doc.pages[1].status == "NEEDS_OCR"
     assert doc.ocr_warning_pages == [2]
+
+
+def test_extract_pdf_hashes_vector_drawn_diagrams(tmp_path: Path) -> None:
+    pdf_a = tmp_path / "vec_a.pdf"
+    ca = canvas.Canvas(str(pdf_a), pagesize=letter)
+    ca.drawString(50, 700, "1) For the function f whose graph is shown, find the limit.")
+    ca.line(80, 450, 280, 450)
+    ca.line(180, 360, 180, 560)
+    ca.line(90, 380, 270, 540)
+    ca.circle(180, 460, 6, stroke=1, fill=1)
+    ca.save()
+
+    pdf_b = tmp_path / "vec_b.pdf"
+    cb = canvas.Canvas(str(pdf_b), pagesize=letter)
+    cb.drawString(50, 700, "1) For the function f whose graph is shown, find the limit.")
+    cb.line(80, 450, 280, 450)
+    cb.line(180, 360, 180, 560)
+    cb.rect(110, 390, 140, 120, stroke=1, fill=1)
+    cb.line(90, 540, 270, 380)
+    cb.save()
+
+    da = extract_pdf(pdf_a)
+    db = extract_pdf(pdf_b)
+    assert len(da.pages[0].diagrams) == 1
+    assert len(db.pages[0].diagrams) == 1
+    assert hamming_distance(da.pages[0].diagrams[0].dhash, db.pages[0].diagrams[0].dhash) >= 15

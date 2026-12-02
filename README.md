@@ -1,38 +1,35 @@
-# Sieve (`sieve-diff`)
+# sieve
 
-**Deterministic, zero-LLM PDF repeat detector and gap checker for STEM documents.**
+Finds duplicate and near-duplicate STEM questions across digital PDFs without calling an LLM API.
 
 [![CI](https://github.com/prasiddhadshrestha/sieve/actions/workflows/ci.yml/badge.svg)](https://github.com/prasiddhadshrestha/sieve/actions/workflows/ci.yml)
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](#10-second-quickstart)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](#quickstart)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Give Sieve a folder of archive PDFs (past exams, worksheets, question banks) and a target PDF. Without calling an LLM API, Sieve identifies exact repeats, math problems disguised by renamed variables (`x^2 + 3x` vs. `t^2 + 3t`), visually reused diagrams, and genuinely novel/untested problems, while flagging scanned image-only pages as `NEEDS_OCR`.
+---
+
+## Why normal text diff fails here
+
+1. **Shared headers and footers:** Page numbers, course headers, and exam instructions repeat across every file and inflate naive similarity scores.
+2. **Renamed math variables:** `x^2 + 3x` and `t^2 + 3t` are the same problem, but raw string matching treats them as different.
+3. **Same prompt, different figure:** Two questions can share identical text (*"Determine intervals of continuity for the plotted figure below"*) while showing completely different graphs.
 
 ---
 
-## System Pipeline
+## How it works
 
-```mermaid
-flowchart LR
-    PDF["Archive + Target PDFs"] --> EXT["PyMuPDF Extractor (Text + dHash + NEEDS_OCR)"]
-    EXT --> BP["Cross-Doc Boilerplate & Logo Sieve"]
-    BP --> SEG["Atomic Problem Segmenter"]
-    SEG --> NORM["Prose TF-IDF + Math Variable Renamer"]
-    NORM --> MATCH["Dual-Channel Matcher & Diagram Guard"]
-    MATCH --> OUT["JSON / Markdown / Offline HTML Diff"]
-```
-
-### Why Standard Search Fails on Technical PDFs
-1. **Boilerplate Poisoning:** Shared headers, page numbers, and cover rules (`"No calculators or wireless earbuds permitted"`) trigger false matches across unrelated PDFs. Sieve learns recurring headers, footers, and repeated margin logos automatically across the corpus without hardcoded rules, while preserving numbered problem lines and 2-document clones.
-2. **Variable-Renamed Math:** Changing `f(x) = (x^2 - 4)/(x - 2)` to `g(t) = (t^2 - 4)/(t - 2)` breaks literal search and drops raw TF-IDF similarity. Sieve normalizes Unicode operators, repairs PDF-collapsed exponents (`3x2 -> 3x^2`), and alpha-renames single-letter variables canonically (`v0, v1, ...`).
-3. **Diagram-Heavy Traps:** Two different graph questions often share identical prompt wording (*"Determine intervals of continuity for the plotted figure below"*). Sieve hashes embedded figures with a 64-bit perceptual difference hash (`dHash` via Pillow): matching diagrams catch reworded visual repeats (`VISUAL_MATCH`), while conflicting diagrams block false clone matches (`DIAGRAM_CONFLICT`).
-4. **Silent Failure on Scans:** Image-only scanned pages extract zero text. Sieve detects low-text pages (`< 30 chars` with embedded images) and flags them explicitly as `NEEDS_OCR` in CLI, JSON, Markdown, and HTML outputs.
+1. **Extract (`extractor.py`):** Reads text lines, bounding coordinates, embedded images, and clustered vector-drawn figures via PyMuPDF. Image-only or low-text pages (`< 30` chars) are flagged explicitly as `NEEDS_OCR`.
+2. **Strip boilerplate (`boilerplate.py`):** Learns lines and margin logos that repeat across most documents in a corpus and strips them, while protecting numbered problem stems and 2-document clones.
+3. **Slice (`segmenter.py`):** Splits each cleaned page into individual problem blocks.
+4. **Normalize (`normalizer.py`):** Standardizes Unicode math operators, repairs PDF-collapsed exponents (`3x2 -> 3x^2`), and alpha-renames single-letter variables to canonical placeholders (`v0`, `v1`, ...).
+5. **Match and check diagrams (`matcher.py`):** Combines prose TF-IDF cosine, math-token overlap, and a 64-bit perceptual image hash (`dHash`). If text matches (`VISUAL_MATCH` / prose overlap) but the diagram hash differs by `>= 15` bits, the match is vetoed (`DIAGRAM_CONFLICT`).
 
 ---
 
-## Verified Synthetic Benchmark
+## What is verified (and what is not)
 
-Reproducible via `uv run sieve bench` (synthesizes a 6-PDF, 7-page labeled STEM suite using ReportLab + Pillow containing shared boilerplate rules, exact clones, 3 variable-renamed math clones, 1 reworded visual match, 1 same-text/different-diagram trap, 2 novel problems, and 1 scanned image-only page; measured on Python 3.12.13):
+* **Unit tests and lint:** `12/12` passing (`pytest`), `0` lint issues (`ruff`).
+* **Preliminary synthetic benchmark (`uv run sieve bench`):** Evaluated on a self-written 6-PDF, 7-page synthetic suite (ReportLab + Pillow) containing shared boilerplate, 1 exact repeat, 3 variable-renamed repeats, 1 reworded visual match, 1 same-text/different-diagram trap, 2 novel problems, and 1 scanned image-only page:
 
 | Method | Precision | Recall | F1 | Boilerplate FPs | Diagram-Conflict FPs | Speed (ms/page) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -40,27 +37,25 @@ Reproducible via `uv run sieve bench` (synthesizes a 6-PDF, 7-page labeled STEM 
 | **Raw TF-IDF Cosine Baseline** | 0.500 | 0.200 | 0.286 | 0 | 1 | 25.50 ms |
 | **Sieve (Full Pipeline)** | **1.000** | **1.000** | **1.000** | **0** | **0** | **22.55 ms** |
 
-* **Sieve Classifications:** `EXACT_CLONE=1`, `RENAMED_CLONE=3`, `VISUAL_MATCH=1`, `NOVEL=3`
-* **Boilerplate Pruned:** `22` recurring header/rule/footer lines stripped automatically
-* **OCR Guard:** Flagged `target_01.pdf` page `2` (`NEEDS_OCR`) cleanly
+* **Caveat:** That benchmark was written alongside the tool to verify these specific failure modes; it is a controlled sanity check, not proof of general accuracy across arbitrary real-world scanned or multi-column textbooks.
 
 ---
 
-## What's the Catch? (Known Limitations)
+## Known limitations
 
-* **Digital PDFs Only (No Built-in OCR):** Sieve is built for selectable-text digital PDFs (LaTeX, Word, ReportLab, Google Docs exports) with embedded figures. It intentionally refuses to run slow OCR internally; scanned pages are flagged `NEEDS_OCR` so you can run `ocrmypdf` or Tesseract upstream if needed.
-* **Complex Two-Line PDF Math Layouts:** Some LaTeX/Type3 PDFs break stacked fractions across separate text spans (`x^2 - 1` on one line, `x - 1` on the next). Sieve normalizes single-line operators and collapsed exponents, not full 2D optical math reconstruction.
-* **Lexical Alpha-Renaming, Not Algebraic Simplification:** Sieve matches `x^2 + 3x` against `t^2 + 3t`, but does not algebraically expand `(x + 1)^2` into `x^2 + 2x + 1` (by design, to stay fast and dependency-light without a CAS solver).
+* **Digital PDFs only:** Does not run OCR internally; scanned pages are flagged `NEEDS_OCR` for upstream tools (`ocrmypdf` / Tesseract).
+* **Single-line math normalization:** Stacked multi-line LaTeX fractions or custom Type3 font glyphs are not reconstructed.
+* **Lexical, not algebraic:** Matches `x^2 + 3x` with `t^2 + 3t`, not `(x + 1)^2` with `x^2 + 2x + 1`.
 
 ---
 
-## 10-Second Quickstart
+## Quickstart
 
 ```bash
 # 1. Install dependencies with uv
 uv sync --dev
 
-# 2. Run the reproducible 3-way synthetic benchmark
+# 2. Run the synthetic 3-way benchmark
 uv run sieve bench
 
 # 3. Inspect a folder of PDFs for page counts, diagrams, and NEEDS_OCR pages
@@ -90,7 +85,7 @@ uv run ruff check src tests
 sieve/
 ├── .github/workflows/ci.yml       # Ruff + Pytest + synthetic benchmark CI
 ├── .gitattributes                 # Cross-platform LF normalization
-├── pyproject.toml                 # Lean core deps (pymupdf, pillow, pydantic, typer)
+├── pyproject.toml                 # Core deps (pymupdf, pillow, pydantic, typer)
 ├── src/sieve/
 │   ├── benchmark.py               # Synthetic PDF generator & 3-way evaluator
 │   ├── boilerplate.py             # Cross-doc frequency + spatial margin sieve

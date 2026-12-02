@@ -12,6 +12,8 @@ from sieve.models import DiagramHash, DocumentExtract, PageExtract, PageStatus, 
 
 MIN_TEXT_CHARS_FOR_DIGITAL = 30
 MIN_DIAGRAM_PX = 48
+MIN_VECTOR_PATHS_PER_FIGURE = 4
+VECTOR_CLUSTER_PAD_PT = 14.0
 
 
 def compute_dhash(image_bytes: bytes) -> tuple[str, int, int] | None:
@@ -40,6 +42,67 @@ def compute_dhash(image_bytes: bytes) -> tuple[str, int, int] | None:
 def hamming_distance(hash_a: str, hash_b: str) -> int:
     """Return bit-level Hamming distance between two 16-char hex dHashes (0..64)."""
     return (int(hash_a, 16) ^ int(hash_b, 16)).bit_count()
+
+
+def _extract_vector_diagrams(
+    page: pymupdf.Page, page_num: int, page_h: float
+) -> list[DiagramHash]:
+    """Cluster non-trivial PDF vector drawing paths and hash each rendered figure."""
+    drawings = page.get_drawings()
+    if len(drawings) < MIN_VECTOR_PATHS_PER_FIGURE:
+        return []
+
+    clusters: list[tuple[pymupdf.Rect, int]] = []
+    for d in drawings:
+        rect = pymupdf.Rect(d["rect"])
+        if max(rect.width, rect.height) < 2.0:
+            continue
+        padded = pymupdf.Rect(
+            rect.x0 - VECTOR_CLUSTER_PAD_PT,
+            rect.y0 - VECTOR_CLUSTER_PAD_PT,
+            rect.x1 + VECTOR_CLUSTER_PAD_PT,
+            rect.y1 + VECTOR_CLUSTER_PAD_PT,
+        )
+        merged_idx: int | None = None
+        for idx, (crect, count) in enumerate(clusters):
+            crect_padded = pymupdf.Rect(
+                crect.x0 - VECTOR_CLUSTER_PAD_PT,
+                crect.y0 - VECTOR_CLUSTER_PAD_PT,
+                crect.x1 + VECTOR_CLUSTER_PAD_PT,
+                crect.y1 + VECTOR_CLUSTER_PAD_PT,
+            )
+            if crect_padded.intersects(padded):
+                clusters[idx] = (crect | rect, count + 1)
+                merged_idx = idx
+                break
+        if merged_idx is None:
+            clusters.append((rect, 1))
+
+    diagrams: list[DiagramHash] = []
+    for crect, count in clusters:
+        if count < MIN_VECTOR_PATHS_PER_FIGURE:
+            continue
+        if crect.width < MIN_DIAGRAM_PX or crect.height < MIN_DIAGRAM_PX:
+            continue
+        clip = crect & page.rect
+        if clip.is_empty:
+            continue
+        pix = page.get_pixmap(clip=clip, dpi=144, alpha=False)
+        hashed = compute_dhash(pix.tobytes("png"))
+        if hashed is None:
+            continue
+        dhash_hex, w, h = hashed
+        y_ratio = max(0.0, min(1.0, ((clip.y0 + clip.y1) / 2.0) / page_h))
+        diagrams.append(
+            DiagramHash(
+                page=page_num,
+                dhash=dhash_hex,
+                width=w,
+                height=h,
+                y_ratio=round(y_ratio, 4),
+            )
+        )
+    return diagrams
 
 
 def extract_pdf(pdf_path: str | Path) -> DocumentExtract:
@@ -109,6 +172,9 @@ def extract_pdf(pdf_path: str | Path) -> DocumentExtract:
                         y_ratio=round(y_ratio, 4),
                     )
                 )
+
+            if not diagrams:
+                diagrams.extend(_extract_vector_diagrams(page, page_num, page_h))
 
             status: PageStatus
             if char_count < MIN_TEXT_CHARS_FOR_DIGITAL and img_count > 0:
