@@ -15,13 +15,13 @@ So `sieve` is a rule-based, zero-LLM CLI utility (`CHOTE GIT` scoped tool) that 
 
 | Module | Status | What I Know / Verified | Notebook Link |
 | :--- | :--- | :--- | :--- |
-| **System Pipeline** | `PARTIAL` | Understand the 5-stage flow (`extract -> boilerplate -> segment -> normalize -> match`). | [00-project-model.md](docs/pras/00-project-model.md) |
+| **System Pipeline** | `UNDERSTOOD` | Understand the 5-stage flow (`extract -> boilerplate -> segment -> normalize -> match`). | [00-project-model.md](docs/pras/00-project-model.md) |
 | `extractor.py` | `UNDERSTOOD` *(raster vs vector)* | Traced live on a real 9-page calculus exam PDF; caught & fixed the vector-drawing blind spot (`13/13` pytest). Still need to inspect raw `dHash` bit-math in detail. | [01-extractor.md](docs/pras/01-extractor.md) |
 | `normalizer.py` | `UNDERSTOOD` *(alpha-renaming)* | Understand `e` constant protection, squished-exponent repair (`3x2 -> 3x^2`), and `v0, v1` variable renaming. | [02-normalizer.md](docs/pras/02-normalizer.md) |
-| `boilerplate.py` | `PARTIAL` | Know the `#` digit masking and problem-prefix guard intuition; not yet break-tested manually. | *(pending trace)* |
+| `boilerplate.py` | `UNDERSTOOD` | Understand `#` digit masking, `2` margin / `3` body thresholds, prefix guard, and second-line tradeoff. | [04-boilerplate.md](docs/pras/04-boilerplate.md) |
 | `segmenter.py` | `UNDERSTOOD` *(heading split fix)* | Traced live on a 9-page exam PDF; caught & fixed standalone `3)`/`4)`/`5)` line-split edge case (`14/14` pytest). | [03-segmenter.md](docs/pras/03-segmenter.md) |
 | `matcher.py` | `PARTIAL` | Know TF-IDF + math + `dHash` conflict veto concept; thresholds (`8` / `15` bits) not yet audited. | *(pending trace)* |
-| `benchmark.py` | `UNVERIFIED` | Know `1.000` F1 is preliminary on a 6-PDF synthetic suite; haven't audited generator code yet. | *(pending trace)* |
+| `benchmark.py` | `UNDERSTOOD` | Audited the `6`-PDF synthetic generator and why `1.000 F1` is a controlled sanity check, not general proof. | [05-benchmark.md](docs/pras/05-benchmark.md) |
 | **Failure Nodes** | `ACTIVE` | Logged the PyMuPDF vector-drawing + empty-rect axis bug caught during live testing. | [failure-nodes.md](docs/pras/failure-nodes.md) |
 
 ---
