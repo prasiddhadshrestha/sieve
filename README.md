@@ -10,6 +10,8 @@ Finds duplicate and near-duplicate STEM questions across digital PDFs without ca
 
 ## Why normal text diff fails here
 
+Comparing two STEM exam PDFs sounds like a 10-line text-diff script, until you run it on real math or physics tests. In practice, naive string matching fails in both directions because STEM document comparison is a **symbolic and visual problem**, not just a text problem:
+
 1. **Shared headers and footers:** Page numbers, course headers, and exam instructions repeat across every file and inflate naive similarity scores.
 2. **Renamed math variables:** `x^2 + 3x` and `t^2 + 3t` are the same problem, but raw string matching treats them as different.
 3. **Same prompt, different figure:** Two questions can share identical text (*"Determine intervals of continuity for the plotted figure below"*) while showing completely different graphs.
@@ -28,7 +30,7 @@ Finds duplicate and near-duplicate STEM questions across digital PDFs without ca
 
 ## What is verified (and what is not)
 
-* **Unit tests and lint:** `12/12` passing (`pytest`), `0` lint issues (`ruff`).
+* **Unit tests and lint:** `14/14` passing (`pytest`), `0` lint issues (`ruff`).
 * **Preliminary synthetic benchmark (`uv run sieve bench`):** Evaluated on a self-written 6-PDF, 7-page synthetic suite (ReportLab + Pillow) containing shared boilerplate, 1 exact repeat, 3 variable-renamed repeats, 1 reworded visual match, 1 same-text/different-diagram trap, 2 novel problems, and 1 scanned image-only page:
 
 | Method | Precision | Recall | F1 | Boilerplate FPs | Diagram-Conflict FPs | Speed (ms/page) |
@@ -38,6 +40,14 @@ Finds duplicate and near-duplicate STEM questions across digital PDFs without ca
 | **Sieve (Full Pipeline)** | **1.000** | **1.000** | **1.000** | **0** | **0** | **22.55 ms** |
 
 * **Caveat:** That benchmark was written alongside the tool to verify these specific failure modes; it is a controlled sanity check, not proof of general accuracy across arbitrary real-world scanned or multi-column textbooks.
+
+---
+
+## So what?
+
+- **Catching base-level traps before an LLM touches them:** Sending raw exam PDFs straight to a Vision LLM invites expensive context bloat and hallucinated matches on look-alike graphs. `sieve` resolves boilerplate, variable renames (`x^2` vs. `t^2`), and diagram mismatches deterministically in `22.55 ms/page` for `$0`, either replacing the LLM call completely or handing upstream tools cleaner, pre-audited blocks.
+- **Who benefits:** Students hunting unburned practice problems across large problem banks (`sieve gaps`), and instructors checking for accidental exam repeats offline without leaking unpublished exams to cloud APIs.
+- **Trade-off:** Staying deterministic and fast means `sieve` operates lexically on digital PDFs rather than running heavy OCR or full algebraic CAS equivalence (which are intentionally delegated to upstream tools like `ocrmypdf` or `SymPy`).
 
 ---
 
