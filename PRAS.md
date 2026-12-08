@@ -20,8 +20,9 @@ So `sieve` is a rule-based, zero-LLM CLI utility (`CHOTE GIT` scoped tool) that 
 | `normalizer.py` | `UNDERSTOOD` *(alpha-renaming)* | Understand `e` constant protection, squished-exponent repair (`3x2 -> 3x^2`), and `v0, v1` variable renaming. | [02-normalizer.md](docs/pras/02-normalizer.md) |
 | `boilerplate.py` | `UNDERSTOOD` | Understand `#` digit masking, `2` margin / `3` body thresholds, prefix guard, and second-line tradeoff. | [04-boilerplate.md](docs/pras/04-boilerplate.md) |
 | `segmenter.py` | `UNDERSTOOD` *(heading split fix)* | Traced live on a 9-page exam PDF; caught & fixed standalone `3)`/`4)`/`5)` line-split edge case (`14/14` pytest). | [03-segmenter.md](docs/pras/03-segmenter.md) |
-| `matcher.py` | `PARTIAL` | Know TF-IDF + math + `dHash` conflict veto concept; thresholds (`8` / `15` bits) not yet audited. | *(pending trace)* |
+| `matcher.py` | `UNDERSTOOD` | Verified 3-channel match (`0.45 * text + 0.55 * math`) and `dHash` visual veto (`<= 8` bits match boost, `>= 15` bits conflict forces `NOVEL` even at `1.0` text similarity). | [src/sieve/matcher.py](src/sieve/matcher.py) |
 | `benchmark.py` | `UNDERSTOOD` | Audited the `6`-PDF synthetic generator and why `1.000 F1` is a controlled sanity check, not general proof. | [05-benchmark.md](docs/pras/05-benchmark.md) |
+| `cli.py`, `models.py`, `report.py` | `D1` | Plumbing layer: Typer/CLI entrypoints, dataclasses (`ProblemBlock`, `CompareReport`), and markdown/JSON report formatting. | *(D1 plumbing)* |
 | **Failure Nodes** | `ACTIVE` | Logged the PyMuPDF vector-drawing + empty-rect axis bug caught during live testing. | [failure-nodes.md](docs/pras/failure-nodes.md) |
 
 ---
