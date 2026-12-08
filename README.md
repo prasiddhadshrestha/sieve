@@ -2,6 +2,8 @@
 
 Deterministic STEM PDF comparison and problem deduplication without calling an LLM API.
 
+**Case Study:** [Why Comparing Two Math PDFs Breaks Text Diffs](https://prasi.dev/notes/sieve-visual-pdf-traps) ([`prasi.dev/projects#sieve`](https://prasi.dev/projects#sieve))
+
 [![CI](https://github.com/prasiddhadshrestha/sieve/actions/workflows/ci.yml/badge.svg)](https://github.com/prasiddhadshrestha/sieve/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](#quickstart)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
