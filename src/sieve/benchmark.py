@@ -57,10 +57,7 @@ def _make_synthetic_diagram(path: Path, kind: str) -> Path:
             width=4,
         )
     elif kind == "sine_peak":
-        pts = [
-            (50 + x, int(105 - 65 * math.sin(x / 35.0)))
-            for x in range(0, 225, 4)
-        ]
+        pts = [(50 + x, int(105 - 65 * math.sin(x / 35.0))) for x in range(0, 225, 4)]
         dr.line(pts, fill=(20, 140, 70), width=4)
     elif kind == "scan_page":
         # Simulated scanned page image (no PDF text layer)
@@ -136,8 +133,7 @@ def _naive_substring_predict(
     t_docs = [extract_pdf(p) for p in discover_pdfs([target_dir])]
     a_docs = [extract_pdf(p) for p in discover_pdfs([archive_dir])]
     archive_raw = [
-        "\n".join(ln.text for pg in doc.pages for ln in pg.lines).lower()
-        for doc in a_docs
+        "\n".join(ln.text for pg in doc.pages for ln in pg.lines).lower() for doc in a_docs
     ]
 
     preds: dict[tuple[str, str], bool] = {}
@@ -345,19 +341,18 @@ def run_synthetic_benchmark() -> dict[str, object]:
         )
 
         ground_truth: dict[tuple[str, str], bool] = {
-            ("target_01.pdf", "Problem 1"): True,   # exact clone
-            ("target_01.pdf", "Problem 2"): True,   # renamed clone
-            ("target_01.pdf", "Problem 3"): True,   # renamed implicit clone
-            ("target_01.pdf", "Problem 4"): True,   # visual diagram match
+            ("target_01.pdf", "Problem 1"): True,  # exact clone
+            ("target_01.pdf", "Problem 2"): True,  # renamed clone
+            ("target_01.pdf", "Problem 3"): True,  # renamed implicit clone
+            ("target_01.pdf", "Problem 4"): True,  # visual diagram match
             ("target_01.pdf", "Problem 5"): False,  # diagram conflict trap!
             ("target_01.pdf", "Problem 6"): False,  # novel
-            ("target_02.pdf", "Problem 1"): True,   # renamed rational clone
+            ("target_02.pdf", "Problem 1"): True,  # renamed rational clone
             ("target_02.pdf", "Problem 2"): False,  # novel
         }
         diagram_conflict_keys = {("target_01.pdf", "Problem 5")}
         total_pages = sum(
-            extract_pdf(p).page_count
-            for p in discover_pdfs([target_dir, archive_dir])
+            extract_pdf(p).page_count for p in discover_pdfs([target_dir, archive_dir])
         )
 
         # Method 1: Naive substring
@@ -389,8 +384,7 @@ def run_synthetic_benchmark() -> dict[str, object]:
         sieve_report = compare_corpora([target_dir], [archive_dir], threshold=0.62)
         sieve_ms = (time.perf_counter() - t0) * 1000.0
         sieve_preds = {
-            (c.target_doc, c.target_label): (c.kind != "NOVEL")
-            for c in sieve_report.comparisons
+            (c.target_doc, c.target_label): (c.kind != "NOVEL") for c in sieve_report.comparisons
         }
         m_sieve = _score_predictions(
             "sieve_full",

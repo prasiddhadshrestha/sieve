@@ -27,6 +27,14 @@ Comparing two STEM exam PDFs sounds like a 10-line text diff until you run it on
 
 ## Five-Stage Pipeline: What Each Stage Preserves, Discards, and Why
 
+```mermaid
+flowchart LR
+    E["1. Extract (PyMuPDF + dHash)"] --> B["2. Prune Noise (Margin & Boilerplate)"]
+    B --> S["3. Segment (ProblemBlocks)"]
+    S --> N["4. Normalize (Alpha-Rename Math)"]
+    N --> M["5. Match (0.45 Text + 0.55 Math + dHash Veto)"]
+```
+
 | Stage | Module | What It Preserves / Produces | What It Discards / Rejects | Why This Design Exists |
 | :--- | :--- | :--- | :--- | :--- |
 | **1. Extract** | [`extractor.py`](src/sieve/extractor.py) | Text lines + vertical `y_ratio`, raster images, clustered vector figures (`>= 4` paths, `>= 48x48` pt, `14.0` pt padding), `64`-bit `dHash`, `NEEDS_OCR` flag (`< 30` chars). | Tiny UI rules (`< 2.0` pt) and sub-`48px` icons. | Vector graphs must be clustered and rendered before hashing; `14.0` pt padding prevents PyMuPDF `is_empty=True` drops on pure axis lines (`FN-02`). |

@@ -120,13 +120,10 @@ def strip_boilerplate(
         for ln in page.lines:
             stripped = ln.text.strip()
             key = _canonical_line_key(stripped)
-            if (
-                not _PROB_PREFIX_RE.match(stripped)
-                and (
-                    key in profile.line_keys
-                    or _PAGE_NUM_RE.match(stripped)
-                    or _NAME_LINE_RE.match(stripped)
-                )
+            if not _PROB_PREFIX_RE.match(stripped) and (
+                key in profile.line_keys
+                or _PAGE_NUM_RE.match(stripped)
+                or _NAME_LINE_RE.match(stripped)
             ):
                 lines_removed += 1
                 continue

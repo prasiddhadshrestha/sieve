@@ -15,10 +15,16 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install dependencies
-        run: uv sync --dev
+        run: uv sync --frozen --dev
       - name: Lint with ruff
         run: uv run ruff check src tests
-      - name: Run pytest suite
-        run: uv run pytest -v
+      - name: Format check with ruff
+        run: uv run ruff format --check src tests
+      - name: Type-check with mypy
+        run: uv run mypy src
+      - name: Run pytest suite with coverage
+        run: uv run pytest -v --cov=src --cov-fail-under=70
       - name: Run synthetic benchmark smoke test
         run: uv run sieve bench --out /tmp/sieve-bench.json
+      - name: Build package
+        run: uv build

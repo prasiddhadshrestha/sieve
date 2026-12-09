@@ -96,9 +96,7 @@ def _min_diagram_hamming(blk_a: ProblemBlock, blk_b: ProblemBlock) -> int | None
     if not blk_a.diagrams or not blk_b.diagrams:
         return None
     return min(
-        hamming_distance(da.dhash, db.dhash)
-        for da in blk_a.diagrams
-        for db in blk_b.diagrams
+        hamming_distance(da.dhash, db.dhash) for da in blk_a.diagrams for db in blk_b.diagrams
     )
 
 

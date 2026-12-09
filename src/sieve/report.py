@@ -203,10 +203,10 @@ def write_html_report(report: CompareReport, out_path: str | Path) -> Path:
       <div class="stat-pill">
         Pruned: {report.boilerplate_lines_pruned} lines / {report.boilerplate_logos_pruned} logos
       </div>
-      <div class="stat-pill">Exact: {report.counts.get('EXACT_CLONE', 0)}</div>
-      <div class="stat-pill">Renamed: {report.counts.get('RENAMED_CLONE', 0)}</div>
-      <div class="stat-pill">Visual: {report.counts.get('VISUAL_MATCH', 0)}</div>
-      <div class="stat-pill">Novel: {report.counts.get('NOVEL', 0)}</div>
+      <div class="stat-pill">Exact: {report.counts.get("EXACT_CLONE", 0)}</div>
+      <div class="stat-pill">Renamed: {report.counts.get("RENAMED_CLONE", 0)}</div>
+      <div class="stat-pill">Visual: {report.counts.get("VISUAL_MATCH", 0)}</div>
+      <div class="stat-pill">Novel: {report.counts.get("NOVEL", 0)}</div>
     </div>
     {ocr_html}
     <table>

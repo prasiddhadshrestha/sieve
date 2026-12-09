@@ -24,11 +24,8 @@ def compute_dhash(image_bytes: bytes) -> tuple[str, int, int] | None:
             if width < MIN_DIAGRAM_PX or height < MIN_DIAGRAM_PX:
                 return None
             gray = img.convert("L").resize((9, 8), Image.Resampling.LANCZOS)
-            if hasattr(gray, "get_flattened_data"):
-                pixels = list(gray.get_flattened_data())
-            else:
-                pixels = list(gray.getdata())
-    except Exception:
+            pixels = list(gray.tobytes())
+    except (OSError, ValueError, TypeError):
         return None
 
     bits = 0
@@ -44,9 +41,7 @@ def hamming_distance(hash_a: str, hash_b: str) -> int:
     return (int(hash_a, 16) ^ int(hash_b, 16)).bit_count()
 
 
-def _extract_vector_diagrams(
-    page: pymupdf.Page, page_num: int, page_h: float
-) -> list[DiagramHash]:
+def _extract_vector_diagrams(page: pymupdf.Page, page_num: int, page_h: float) -> list[DiagramHash]:
     """Cluster non-trivial PDF vector drawing paths and hash each rendered figure."""
     drawings = page.get_drawings()
     if len(drawings) < MIN_VECTOR_PATHS_PER_FIGURE:
