@@ -1,6 +1,6 @@
 # `sieve`: Technical & Engineering Dossier (`v0.1.0`)
 
-Complete technical specification, architectural rationale, verified benchmark outputs, real-world failure nodes (`FN-01`..`FN-03`), and explicit boundary ledger for `prasiddhadshrestha/sieve` (`PUBLIC`, `14/14` pytest, `0` ruff, `OWNGIT` `CERT-003` `ZONE 2: OWNED`).
+Complete technical specification, architectural rationale, verified benchmark outputs, real-world failure nodes (`FN-01`..`FN-03`), and explicit boundary ledger for `prasiddhadshrestha/sieve` (`PUBLIC`, `14/14` pytest, `0` ruff).
 
 > **Epistemic Discipline:** This dossier separates (1) **Verified Implementation Facts**, (2) **Historically Documented Decisions**, (3) **Retrospective Engineering Analysis**, and (4) **Proposed Future Directions**.
 

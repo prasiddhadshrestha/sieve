@@ -1,6 +1,6 @@
 # 04: Boilerplate (`src/sieve/boilerplate.py`)
 
-**Status:** `UNDERSTOOD`
+**Scope:** Cross-document recurring header, footer, and margin-logo filtering
 
 ## Mental Model
 Instead of hardcoding header text, `boilerplate.py` learns recurring noise by counting across all PDFs in the folder.

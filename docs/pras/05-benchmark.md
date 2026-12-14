@@ -1,6 +1,6 @@
 # 05: Synthetic Benchmark (`src/sieve/benchmark.py`)
 
-**Status:** `UNDERSTOOD`
+**Scope:** Controlled 6-PDF synthetic trap benchmark (`1.000 F1`, `22.55 ms/page`)
 
 ## Mental Model
 `benchmark.py` generates a controlled, labeled `6`-PDF (`7`-page) synthetic exam suite in a temp directory (`4` archive PDFs, `2` target PDFs, `3` PNG diagrams, `1` simulated scanned page) and compares three matchers on the exact same files:

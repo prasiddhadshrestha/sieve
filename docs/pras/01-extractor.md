@@ -1,6 +1,6 @@
 # 01: Extractor (`src/sieve/extractor.py`)
 
-**Status:** `UNDERSTOOD` (core flow & vector-drawing bug) / `PARTIAL` (internal `dHash` bit-math)
+**Scope:** Core text/vector-drawing extraction and 64-bit perceptual `dHash` diagram fingerprinting
 
 ## Mental Model
 `extractor.py` is the reader at the front of `sieve`. It turns a visual PDF page into structured text lines, vertical positions (`y_ratio` from `0.00` top to `1.00` bottom), diagram fingerprints (`dHash`), and an explicit `NEEDS_OCR` warning if a page is just a flat image scan (`< 30` chars).

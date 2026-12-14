@@ -1,6 +1,6 @@
 # 00: Project Mental Model (`sieve`)
 
-**Status:** `PARTIAL` (high-level flow understood; downstream modules `segmenter.py` and `benchmark.py` still `UNVERIFIED`)
+**Scope:** 5-stage deterministic STEM PDF deduplication pipeline (`v0.1.0`)
 
 ## Core Idea
 `sieve` answers one question: given Archive PDFs and Target PDFs, which STEM questions are repeats and which are new?

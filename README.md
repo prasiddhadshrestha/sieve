@@ -119,5 +119,4 @@ uv run ruff check src tests
 
 ## Deeper Documentation
 - [Technical & Visionary Dossier](docs/TECHNICAL_DOSSIER.md)
-- [Engineering Ownership Notebook (`PRAS.md`)](PRAS.md)
 - [Failure Nodes (`FN-01`..`FN-03`)](docs/pras/failure-nodes.md)

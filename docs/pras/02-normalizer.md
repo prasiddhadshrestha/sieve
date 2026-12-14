@@ -1,6 +1,6 @@
 # 02: Normalizer (`src/sieve/normalizer.py`)
 
-**Status:** `UNDERSTOOD` (alpha-renaming intuition & `e` constant rule)
+**Scope:** Unicode math normalization, alpha-renaming, and constant protection
 
 ## Mental Model
 Turns messy PDF math text into canonical signatures so `f(x) = 3x^2 + 2x` and `g(t) = 3t^2 + 2t` produce the exact same signature (`3v0^2+2v0`).

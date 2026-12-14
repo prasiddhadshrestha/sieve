@@ -1,6 +1,6 @@
 # 03: Segmenter (`src/sieve/segmenter.py`)
 
-**Status:** `UNDERSTOOD` (core slicing, diagram attachment & standalone-heading fix)
+**Scope:** Problem-block slicing, vertical diagram binding, and standalone-heading parsing
 
 ## Mental Model
 `segmenter.py` slices a document's cleaned text lines into individual `ProblemBlock`s (`Problem 1`, `Problem 2`, ...) and attaches any diagrams whose vertical position (`y_ratio`) falls inside that problem's boundaries.
