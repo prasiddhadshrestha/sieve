@@ -21,7 +21,7 @@ Comparing two STEM exam PDFs sounds like a 10-line text diff until you run it on
 3. **False positives from identical prompts with different figures:** Two questions can share 100% identical prose (*"Determine intervals of continuity for the graph below"*) while plotting completely different functions.
 4. **Hidden vector geometry:** LaTeX/TikZ plots live inside PDF vector drawing paths (`get_drawings()`), not embedded PNG/JPEG streams (`get_images()`).
 
-`sieve` solves these deterministically at `~19-23 ms/page` and `$0` API cost, preserving the exact 5-stage `v0.1.0` pipeline (`extractor -> boilerplate -> segmenter -> normalizer -> matcher`) without leaking unpublished exams to cloud endpoints.
+`sieve` handles these traps deterministically on its synthetic test suite at about `20 ms/page` and `$0` API cost, preserving the exact 5-stage `v0.1.0` pipeline (`extractor -> boilerplate -> segmenter -> normalizer -> matcher`) without leaking unpublished exams to cloud endpoints.
 
 ---
 
@@ -55,10 +55,10 @@ flowchart LR
 
 ## Real-World Failure Nodes (`docs/pras/failure-nodes.md`)
 
-Running `sieve` on a real 9-page digital calculus exam surfaced three concrete failure modes:
-1. **`FN-01` (Vector Graphs Invisible):** LaTeX/TikZ plots used `page.get_drawings()`, not `page.get_images()`. Fixed by clustering vector paths and rendering clips before `dHash`.
-2. **`FN-02` (PyMuPDF Empty-Rect Axis Bug):** Pure horizontal/vertical axis lines have `height=0` or `width=0`, making `crect.intersects()` return `False`. Fixed by padding cluster rects by `14.0` pt.
-3. **`FN-03` (Standalone `3)` Headings):** Headings sitting on their own line were swallowed into the previous block. Fixed by adding end-of-line (`$`) matching (targeted v1 fix; multi-column & `Q1.`/`Part I` remain v2 limits).
+Running `sieve` on a real 9-page digital calculus exam (private test file, not committed) surfaced three concrete failure modes:
+1. **`FN-01` (Vector Graphs Invisible):** LaTeX/TikZ plots used `page.get_drawings()`, not `page.get_images()`. Fixed by clustering vector paths and rendering clips before `dHash` (regression check: `tests/test_sieve.py`).
+2. **`FN-02` (PyMuPDF Empty-Rect Axis Bug):** Pure horizontal/vertical axis lines have `height=0` or `width=0`, making `crect.intersects()` return `False`. Fixed by padding cluster rects by `14.0` pt (regression check: `tests/test_sieve.py`).
+3. **`FN-03` (Standalone `3)` Headings):** Headings sitting on their own line were swallowed into the previous block. Fixed by adding end-of-line (`$`) matching (targeted v1 fix; multi-column & `Q1.`/`Part I` remain v2 limits; regression check: `tests/test_sieve.py`).
 
 ---
 
@@ -75,7 +75,7 @@ Running `sieve` on a real 9-page digital calculus exam surfaced three concrete f
 
 *\*Observed locally on `2026-12-07` (`uv run sieve bench`); original release run measured `22.78 / 25.50 / 22.55 ms/page` depending on machine load.*
 
-* **Explicit Caveat:** This benchmark was written alongside `sieve` as a **controlled sanity check** on these specific failure modes. It is **not** proof of general accuracy across arbitrary scanned textbooks, multi-column layouts, or handwritten exams.
+* **Explicit Caveat:** This benchmark was written alongside `sieve` as a **controlled sanity check** on these specific failure modes. The matcher's weights and thresholds (`0.45 / 0.55` text-math mix, `0.65` match cut-off, `dHash` Hamming veto of `15`) were set by hand while building this suite, so `F1 = 1.000` shows the pipeline catches these designed traps; it is **not** a held-out accuracy estimate across arbitrary scanned textbooks, multi-column layouts, or handwritten exams.
 
 ---
 

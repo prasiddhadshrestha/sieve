@@ -14,3 +14,6 @@
 - **Observed:** On a 9-page calculus exam PDF, `segmenter.py` returned `3` blocks (`Problem 1`, `Problem 2`, `Problem 6`) instead of `6`, merging Pages 3-6 into `Problem 2`.
 - **Root Cause:** `_PROB_START_RE` required `[`, `(`, or `[A-Z]` on the same line after `3)` / `3.`, missing standalone headings like `"3)"`.
 - **Fix & Limitation:** Allowed end-of-line (`$`) after `(\d{1,2})[\.\)]` (`14/14` pytest passing). Note: this is a targeted edge-case fix, not a universal parser. Multi-column layouts, `Q1.`/`Part I` headings, and nested `(1)` subparts remain known v1 boundaries.
+
+## Next Test (Held-Out Generalization)
+- Score the frozen matcher thresholds (`0.45 / 0.55`, `0.65` cut-off, `15`-bit dHash veto) on a held-out set of real digital exams that were not used to tune them.
