@@ -56,9 +56,9 @@ flowchart LR
 ## Real-World Failure Nodes (`docs/pras/failure-nodes.md`)
 
 Running `sieve` on a real 9-page digital calculus exam (private test file, not committed) surfaced three concrete failure modes:
-1. **`FN-01` (Vector Graphs Invisible):** LaTeX/TikZ plots used `page.get_drawings()`, not `page.get_images()`. Fixed by clustering vector paths and rendering clips before `dHash` (regression check: `tests/test_sieve.py`).
-2. **`FN-02` (PyMuPDF Empty-Rect Axis Bug):** Pure horizontal/vertical axis lines have `height=0` or `width=0`, making `crect.intersects()` return `False`. Fixed by padding cluster rects by `14.0` pt (regression check: `tests/test_sieve.py`).
-3. **`FN-03` (Standalone `3)` Headings):** Headings sitting on their own line were swallowed into the previous block. Fixed by adding end-of-line (`$`) matching (targeted v1 fix; multi-column & `Q1.`/`Part I` remain v2 limits; regression check: `tests/test_sieve.py`).
+1. **`FN-01` (Vector Graphs Invisible):** LaTeX/TikZ plots used `page.get_drawings()`, not `page.get_images()`. Fixed by clustering vector paths and rendering clips before `dHash` (regression test: `tests/test_extractor_and_dhash.py::test_extract_pdf_hashes_vector_drawn_diagrams`).
+2. **`FN-02` (PyMuPDF Empty-Rect Axis Bug):** Pure horizontal/vertical axis lines have `height=0` or `width=0`, making `crect.intersects()` return `False`. Fixed by padding cluster rects by `14.0` pt (no regression test yet).
+3. **`FN-03` (Standalone `3)` Headings):** Headings sitting on their own line were swallowed into the previous block. Fixed by adding end-of-line (`$`) matching (targeted v1 fix; multi-column & `Q1.`/`Part I` remain v2 limits; regression test: `tests/test_boilerplate_and_segmenter.py::test_segmenter_splits_standalone_numbered_headings`).
 
 ---
 
