@@ -48,7 +48,7 @@ In STEM PDF comparison, naive text diffing breaks in both directions:
 
 ---
 
-## 4. Historically Documented Failure Nodes (`docs/pras/failure-nodes.md`)
+## 4. Historically Documented Failure Nodes (`docs/FAILURE_LOG.md`)
 
 Running `sieve` against a real 9-page digital calculus exam uncovered three concrete failures:
 
